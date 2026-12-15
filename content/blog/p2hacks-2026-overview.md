@@ -5,7 +5,7 @@ tags:
   - P2HACKS
   - ハッカソン
   - 振り返り
-status: draft
+status: published
 author: 髙橋 慧流
 date: 2026-12-15
 updated: 2026-12-15
