@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getPostBySlug, getPublishedPosts } from "@/app/lib/blog";
+import { extractHeadings, slugifyHeading } from "@/app/lib/headings";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 
@@ -14,7 +16,42 @@ export const dynamicParams = false;
 
 // 本文中の画像は Markdown 側に寸法情報がないため next/image は使えない。
 // /_next/image を通さない代わりに遅延読み込みと幅制限だけ付ける。
+// 見出しの children (文字列・強調・リンクなど) から表示テキストだけを取り出す。
+function nodeText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(nodeText).join("");
+  if (node && typeof node === "object" && "props" in node) {
+    return nodeText((node as { props: { children?: ReactNode } }).props.children);
+  }
+  return "";
+}
+
+// h2 / h3 に id を付け、ホバーで出る # からその見出しへのリンクを取れるようにする。
+function headingWithAnchor(Tag: "h2" | "h3") {
+  const Heading = ({ children }: { children?: ReactNode }) => {
+    const id = slugifyHeading(nodeText(children));
+    return (
+      <Tag id={id || undefined} className="group scroll-mt-24">
+        {children}
+        {id && (
+          <a
+            href={`#${id}`}
+            aria-label="この見出しへのリンク"
+            className="ml-2 text-jal-text-muted no-underline opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+          >
+            #
+          </a>
+        )}
+      </Tag>
+    );
+  };
+  Heading.displayName = `Heading(${Tag})`;
+  return Heading;
+}
+
 const markdownComponents: Components = {
+  h2: headingWithAnchor("h2"),
+  h3: headingWithAnchor("h3"),
   img: ({ src, alt }) =>
     typeof src === "string" ? (
       // eslint-disable-next-line @next/next/no-img-element
@@ -63,6 +100,8 @@ export default async function BlogDetailPage({ params }: PageProps) {
   const post = await getPostBySlug(slug);
 
   if (!post) notFound();
+
+  const headings = extractHeadings(post.content);
 
   const dateStr = post.createdAt.toLocaleDateString("ja-JP", {
     year: "numeric",
@@ -128,6 +167,23 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
           {/* Body */}
           <div className="card-elevated p-6 md:p-10">
+            {headings.length >= 2 && (
+              <nav aria-label="目次" className="mb-8 pb-6 border-b border-black/10">
+                <p className="text-sm font-bold text-jal-dark mb-3">目次</p>
+                <ul className="space-y-1.5 text-sm">
+                  {headings.map((h) => (
+                    <li key={h.id} className={h.level === 3 ? "pl-4" : undefined}>
+                      <a
+                        href={`#${h.id}`}
+                        className="text-jal-text-secondary hover:text-jal-red transition-colors"
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
             <div className="prose-jal">
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                 {post.content}
