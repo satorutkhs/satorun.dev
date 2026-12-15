@@ -7,8 +7,8 @@ tags:
   - 振り返り
 status: published
 author: 髙橋 慧流
-date: 2026-12-15
-updated: 2026-12-15
+date: 2026-12-16
+updated: 2026-12-16
 coverImage: "/blog/p2hacks-2026-overview/overview-group-pose.webp"
 ---
 
