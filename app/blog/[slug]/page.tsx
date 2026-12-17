@@ -170,9 +170,9 @@ export default async function BlogDetailPage({ params }: PageProps) {
             {headings.length >= 2 && (
               <nav aria-label="目次" className="mb-8 pb-6 border-b border-black/10">
                 <p className="text-sm font-bold text-jal-dark mb-3">目次</p>
-                <ul className="space-y-1.5 text-sm">
+                <ul className="divide-y divide-black/10 border-y border-black/10 text-sm">
                   {headings.map((h) => (
-                    <li key={h.id} className={h.level === 3 ? "pl-4" : undefined}>
+                    <li key={h.id} className={`py-2.5 ${h.level === 3 ? "pl-4" : ""}`}>
                       <a
                         href={`#${h.id}`}
                         className="text-jal-text-secondary hover:text-jal-red transition-colors"
