@@ -10,7 +10,7 @@ status: published
 author: 髙橋 慧流
 date: 2026-12-16
 updated: 2026-12-16
-coverImage: ""
+coverImage: /blog/p2hacks-2026-mentor/mentor-cover.webp
 ---
 
 # P2HACKS2026 を振り返る【メンター編】初めてのメンターで考えたこと
